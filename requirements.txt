@@ -1,0 +1,9 @@
+# PuLP 2.x incluye el solver CBC (PuLP 4.x cambió la API y ya no lo trae)
+pulp>=2.8,<3
+numpy
+matplotlib
+networkx
+pytest
+nbformat
+nbclient
+ipykernel
