@@ -26,7 +26,7 @@ Variables (Tabla 2 del artículo) -> nombre en el código:
 
 from __future__ import annotations
 
-import math
+import os
 from dataclasses import dataclass, field
 
 import pulp
@@ -37,9 +37,33 @@ EPS = 1e-3          # ε de (14): 0 < ε < 1
 TOL = 1e-6
 
 
+# ---------------------------------------------------------------------------
+# Solver
+# ---------------------------------------------------------------------------
+# Por defecto CBC (incluido en PuLP 2.x), con gap de optimalidad nulo y SIN preprocesado.
+# Motivo: con las opciones por defecto, CBC devolvió "Optimal" en 3 de los 256 posibles
+# conjuntos de nodos dañados con un valor peor que el óptimo real (p. ej. 5,72 en lugar de
+# 5,48 para D = {A1, A2, A3, A4, E2}); lo detectó la comprobación de monotonía. Con
+# "preprocess off" coincide con HiGHS en los 256 casos (tests/test_solver.py).
+# Alternativa: HiGHS (paquete highspy), más rápido; se elige con configurar_solver("highs")
+# o con la variable de entorno TRINIVEL_SOLVER=highs.
+SOLVER = os.environ.get("TRINIVEL_SOLVER", "cbc").lower()
+
+
+def configurar_solver(nombre: str):
+    global SOLVER
+    assert nombre in ("cbc", "highs"), nombre
+    SOLVER = nombre
+
+
+def crear_solver():
+    if SOLVER == "highs":
+        return pulp.HiGHS(msg=0, gapRel=0)
+    return pulp.PULP_CBC_CMD(msg=0, gapRel=0, options=["preprocess off"])
+
+
 def _solver():
-    # CBC (incluido en PuLP 2.x), sin salida por pantalla y con gap de optimalidad nulo
-    return pulp.PULP_CBC_CMD(msg=0, gapRel=0)
+    return crear_solver()
 
 
 def _arcos_dirigidos(inst: Instancia, red: str):

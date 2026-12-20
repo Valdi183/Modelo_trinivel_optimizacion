@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 import pulp
 
 from instance import Instancia
-from rrp import resolver_rrp
+from rrp import crear_solver, resolver_rrp
 
 
 # ---------------------------------------------------------------------------
@@ -118,7 +118,7 @@ def resolver_enumeracion(inst: Instancia, B_P, B_I, ev: EvaluadorRRP | None = No
 # 2. Descomposición por recubrimiento modificada (Algoritmos 1 y 2)
 # ---------------------------------------------------------------------------
 def _resolver_binario(prob):
-    prob.solve(pulp.PULP_CBC_CMD(msg=0))
+    prob.solve(crear_solver())          # mismo solver que el RRP (CBC por defecto)
     return pulp.LpStatus[prob.status] == "Optimal"
 
 

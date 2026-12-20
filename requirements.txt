@@ -1,5 +1,7 @@
 # PuLP 2.x incluye el solver CBC (PuLP 4.x cambió la API y ya no lo trae)
 pulp>=2.8,<3
+# HiGHS: solver alternativo (más rápido) y verificación cruzada de CBC (tests/test_solver.py)
+highspy
 numpy
 matplotlib
 networkx
