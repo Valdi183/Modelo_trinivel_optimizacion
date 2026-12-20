@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protección–interdicción–restauración en redes interdependientes</title>
+  <meta name="description" content="Visualización interactiva del modelo trinivel defensor–atacante–defensor de Ghorbani-Renani et al. (2020) sobre dos redes interdependientes de agua y electricidad.">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+<div class="viz-root">
+  <header class="cabecera">
+    <div>
+      <h1>Proteger → atacar → restaurar</h1>
+      <p class="subtitulo">Modelo trinivel de protección–interdicción–restauración en dos redes interdependientes (agua y electricidad).
+        Basado en Ghorbani-Renani, González, Barker y Morshedlou (2020), <em>Reliability Engineering &amp; System Safety</em> 199, 106907.</p>
+    </div>
+  </header>
+
+  <!-- Controles del escenario (una sola fila, encima de todo) -->
+  <section class="controles" aria-label="Escenario">
+    <div class="control">
+      <span class="etiqueta">Presupuesto de protección B<sub>P</sub></span>
+      <div class="segmentado" id="sel-bp" role="radiogroup" aria-label="Presupuesto de protección"></div>
+    </div>
+    <div class="control">
+      <span class="etiqueta">Presupuesto de ataque B<sub>I</sub></span>
+      <div class="segmentado" id="sel-bi" role="radiogroup" aria-label="Presupuesto de ataque"></div>
+    </div>
+    <label class="control interruptor">
+      <input type="checkbox" id="sel-dep">
+      <span>Dependencia opcional <b>A4 ← E4</b> (la bomba central necesita la subestación sur)</span>
+    </label>
+  </section>
+
+  <section class="resumen" id="resumen" aria-live="polite"></section>
+
+  <nav class="pestanas" role="tablist">
+    <button role="tab" data-pestana="sim" aria-selected="true">Simulación paso a paso</button>
+    <button role="tab" data-pestana="rejilla" aria-selected="false">Rejilla de presupuestos</button>
+    <button role="tab" data-pestana="binivel" aria-selected="false">Binivel frente a trinivel</button>
+    <button role="tab" data-pestana="iter" aria-selected="false">Iteraciones del algoritmo</button>
+    <button role="tab" data-pestana="modelo" aria-selected="false">Instancia y modelo</button>
+  </nav>
+
+  <!-- ============ Pestaña 1: simulación ============ -->
+  <section class="panel" id="panel-sim" role="tabpanel">
+    <div class="pasos" id="pasos" aria-label="Pasos"></div>
+
+    <div class="sim-rejilla">
+      <div class="tarjeta grafo-tarjeta">
+        <svg id="grafo" role="img" aria-label="Grafo de las redes de agua y electricidad"></svg>
+        <div class="leyenda" id="leyenda-grafo"></div>
+      </div>
+      <aside class="tarjeta explicacion" id="explicacion" aria-live="polite"></aside>
+    </div>
+
+    <div class="reproductor tarjeta">
+      <button id="btn-ant" title="Paso anterior (←)">◀ Anterior</button>
+      <button id="btn-play" class="primario" title="Reproducir / pausar (espacio)">▶ Reproducir</button>
+      <button id="btn-sig" title="Paso siguiente (→)">Siguiente ▶</button>
+      <div class="deslizador">
+        <label for="t">Periodo <b>t = <span id="t-valor">1</span></b></label>
+        <input type="range" id="t" min="1" max="11" step="1" value="1">
+      </div>
+    </div>
+
+    <div class="graficos-sim">
+      <div class="tarjeta">
+        <h3>Rendimiento φ(t) = 1 − ζ(t) <span class="dato" id="suma-zeta"></span></h3>
+        <svg id="phi" role="img" aria-label="Curva de rendimiento por periodo"></svg>
+        <div class="leyenda" id="leyenda-phi"></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Calendario de los equipos de reparación</h3>
+        <svg id="gantt" role="img" aria-label="Diagrama de Gantt de los equipos"></svg>
+        <p class="nota">Cada nodo dañado lo repara un único equipo, sin interrupciones, durante ⌈1/λ<sub>i</sub>⌉ periodos (30)–(32); vuelve a funcionar el periodo siguiente (58).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Pestaña 2: rejilla ============ -->
+  <section class="panel" id="panel-rejilla" role="tabpanel" hidden>
+    <div class="tarjeta">
+      <div class="fila-titulo">
+        <h3 id="titulo-rejilla">Valor óptimo Σζ(t) por escenario</h3>
+        <div class="segmentado pequeno" id="sel-metrica">
+          <button data-metrica="valor" aria-pressed="true">Σζ(t) (Tabla 8)</button>
+          <button data-metrica="phi1" aria-pressed="false">φ(1) (Tabla 9)</button>
+        </div>
+      </div>
+      <div class="rejilla-contenido">
+        <svg id="mapa" role="img" aria-label="Mapa de calor de presupuestos"></svg>
+        <div class="explicacion-corta" id="texto-rejilla"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Pestaña 3: binivel ============ -->
+  <section class="panel" id="panel-binivel" role="tabpanel" hidden>
+    <div class="tarjeta">
+      <h3>¿Merece la pena el tercer nivel? (Tabla 10)</h3>
+      <p class="nota">Para cada B<sub>I</sub>: (a) peor ataque sin protección (modelo binivel con B<sub>P</sub> = 0); (b) se protegen justo los nodos que atacaría ese modelo y se recalcula el peor ataque;
+        (c) protección óptima del modelo trinivel con el <b>mismo</b> presupuesto que (b).</p>
+      <svg id="barras-binivel" role="img" aria-label="Comparación binivel frente a trinivel"></svg>
+      <div class="leyenda" id="leyenda-binivel"></div>
+      <div class="tabla-envoltorio"><table id="tabla-binivel"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ Pestaña 4: iteraciones ============ -->
+  <section class="panel" id="panel-iter" role="tabpanel" hidden>
+    <div class="iter-rejilla">
+      <div class="tarjeta">
+        <h3>Descomposición por recubrimiento modificada (Tabla 6)</h3>
+        <div class="tabla-envoltorio"><table id="tabla-iter"></table></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Cota superior P̄ por paso</h3>
+        <svg id="cota" role="img" aria-label="Evolución de la cota superior"></svg>
+        <div class="leyenda" id="leyenda-cota"></div>
+        <div class="explicacion-corta" id="texto-iter"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Pestaña 5: instancia y modelo ============ -->
+  <section class="panel" id="panel-modelo" role="tabpanel" hidden>
+    <div class="modelo-rejilla">
+      <div class="tarjeta">
+        <h3>Nodos candidatos N′ (sólo estos se pueden proteger o atacar)</h3>
+        <div class="tabla-envoltorio"><table id="tabla-candidatos"></table></div>
+        <p class="nota" id="nota-instancia"></p>
+      </div>
+      <div class="tarjeta texto-modelo">
+        <h3>El modelo en tres niveles</h3>
+        <p class="formula">min<sub>y</sub> max<sub>z</sub> min<sub>RRP</sub> Σ<sub>t∈T</sub> ζ(t)</p>
+        <ol>
+          <li><b>Defensor (protección).</b> y<sub>i</sub> ∈ {0,1}, Σ CP<sub>i</sub> y<sub>i</sub> ≤ B<sub>P</sub> (3), (6). Un nodo protegido es invulnerable.</li>
+          <li><b>Atacante (interdicción).</b> z<sub>i</sub> ∈ {0,1}, Σ CI<sub>i</sub> z<sub>i</sub> ≤ B<sub>I</sub> (4), (8). Dañado: F<sub>i</sub> = z<sub>i</sub>(1 − y<sub>i</sub>) (10), linealizada en (54)–(56).</li>
+          <li><b>Defensor (restauración, RRP).</b> Minimiza Σ<sub>t</sub> ζ(t), con
+            ζ(t) = 1 − Σ w<sub>i</sub> η<sub>it</sub> / Σ w<sub>i</sub> η<sub>ite</sub> (1), (2), sujeto a:
+            <ul>
+              <li>conservación del flujo (19)–(21), η ≤ d (22), capacidad (23);</li>
+              <li>un arco sólo lleva flujo si sus extremos están operativos o reparados (25)–(26) y si los <b>padres</b> de sus extremos en la otra red también lo están (40);</li>
+              <li>reparación: un equipo por nodo (36), (38); cada equipo un nodo por periodo (39); ⌈1/λ<sub>i</sub>⌉ periodos sin interrupción (30)–(32); todo reparado dentro de T (31); el nodo vuelve el periodo siguiente (58) y nunca en t = 1 (18).</li>
+            </ul>
+          </li>
+        </ol>
+        <p>Se resuelve de dos formas que dan el mismo óptimo: <b>enumeración</b> de planes maximales y la <b>descomposición por recubrimiento modificada</b> del artículo (Algoritmos 1 y 2, pestaña «Iteraciones»).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie">
+    Trabajo de Optimización en Redes (Ingeniería Matemática). Cálculos con Python + PuLP (<span id="solver-usado">CBC</span>); el código está en el repositorio, carpeta <code>src/</code>.
+  </footer>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</div>
+</body>
+</html>
