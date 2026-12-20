@@ -12,6 +12,8 @@ El proyecto resuelve de forma exacta una instancia de dos redes interdependiente
 electricidad), reproduce a pequeña escala los análisis de la sección 5.3 del artículo y
 genera los datos de una página web interactiva (carpeta `docs/`).
 
+**Página web:** <https://valdi183.github.io/Modelo_trinivel_optimizacion/>  ·  **Repositorio:** <https://github.com/Valdi183/Modelo_trinivel_optimizacion>
+
 $$
 \min_{y}\;\max_{z}\;\min_{\text{RRP}}\;\sum_{t\in T}\zeta(t),
 \qquad
@@ -38,7 +40,7 @@ tests/             Tests con pytest (RRP, trinivel, verificación cruzada de sol
 notebooks/         escenario_base.ipynb: ejecución comentada del escenario base
 figures/           Figuras PNG para el informe
 tablas/            Tablas CSV (separador ';', abren directamente en Excel)
-docs/              Página web estática (GitHub Pages) y docs/data/results.json
+docs/              Página web estática y docs/data/results.json
 ```
 
 ## Instalación
@@ -256,7 +258,9 @@ Como $CP\le 40$ y $CI\le 70$, cada escalón garantiza poder proteger o atacar un
 
 ---
 
-## Página web (GitHub Pages)
+## Página web
+
+**Enlace:** <https://valdi183.github.io/Modelo_trinivel_optimizacion/>
 
 La carpeta `docs/` contiene una página estática (HTML + CSS + JavaScript, sin servidor). Lee
 `docs/data/results.json` y permite reproducir paso a paso la protección, el ataque, la cascada
@@ -285,12 +289,5 @@ python -m http.server 8000 --directory docs
 # y abrir http://localhost:8000
 ```
 
-**Para publicarla en GitHub Pages:**
-
-1. Sube el repositorio a GitHub con la carpeta `docs/` en la rama `main`.
-2. En GitHub, entra en **Settings → Pages**.
-3. En *Build and deployment*, elige *Source*: **Deploy from a branch**; *Branch*: **main**; carpeta: **/docs**. Pulsa **Save**.
-4. En uno o dos minutos la página estará en `https://<usuario>.github.io/<repositorio>/`.
-
-Si se cambian los experimentos, hay que volver a ejecutar `python src/experiments.py` para
-regenerar `docs/data/results.json` y subir el cambio.
+La página se publica con GitHub Pages desde la carpeta `docs/` de la rama `main`. Todos los
+datos que muestra salen de `docs/data/results.json`, que genera `python src/experiments.py`.
