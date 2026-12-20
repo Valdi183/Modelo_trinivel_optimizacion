@@ -262,6 +262,21 @@ La carpeta `docs/` contiene una página estática (HTML + CSS + JavaScript, sin 
 `docs/data/results.json` y permite reproducir paso a paso la protección, el ataque, la cascada
 y la restauración de cada escenario de presupuestos.
 
+Contenido de la página:
+
+| Pestaña | Qué muestra |
+|---|---|
+| Simulación paso a paso | Las dos redes con sus dependencias; pasos 1 Protección, 2 Ataque, 3 Cascada y 4 Restauración (deslizador t = 1..T, equipo trabajando, flujo con grosor proporcional a la cantidad); curva φ(t) con el área de pérdida y Σζ(t); calendario de los equipos. Cada paso explica las ecuaciones que intervienen |
+| Rejilla de presupuestos | Mapa de calor B_P × B_I (Tabla 8 / Fig. 5) del valor óptimo o de φ(1) (Tabla 9); al pulsar una celda se simula ese escenario |
+| Binivel frente a trinivel | Comparación (a) sin protección, (b) protección del binivel y (c) óptimo trinivel (Tabla 10) |
+| Iteraciones del algoritmo | Registro de la descomposición (Algoritmos 1 y 2, como la Tabla 6) y evolución de la cota superior |
+| Instancia y modelo | Parámetros de los candidatos y resumen del modelo |
+
+Los selectores de B_P, B_I y la casilla de la dependencia opcional cambian el escenario. El
+estado queda en la dirección, así que se puede enlazar una vista concreta, por ejemplo
+`index.html#bp=80&bi=140&dep=0&paso=4&t=3&vista=sim` (`vista` puede ser `sim`, `rejilla`,
+`binivel`, `iter` o `modelo`).
+
 **Para verla en local**, sirve la carpeta con un servidor estático. Abrir el archivo con doble
 clic no funciona, porque el navegador bloquea la lectura del JSON:
 
