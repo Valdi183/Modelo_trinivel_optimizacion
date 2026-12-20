@@ -1,0 +1,6 @@
+﻿comprobación;B_I;pares comprobados;violaciones;mínima diferencia
+RRP(D ∪ {j}) >= RRP(D);-;1024;0;0.0
+peor(P) >= peor(P ∪ {j});70;1024;0;0.0
+peor(P) >= peor(P ∪ {j});140;1024;0;0.0
+peor(P) >= peor(P ∪ {j});210;1024;0;0.0
+peor(P) >= peor(P ∪ {j});280;1024;0;0.0

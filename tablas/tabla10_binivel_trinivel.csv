@@ -1,0 +1,5 @@
+﻿B_I;B_P;valor sin protección;protección binivel;valor binivel;protección trinivel;valor trinivel
+70;37;1.120;{A3};0.560;{A3};0.560
+140;67;2.480;{A2, A3};1.280;{A1, A3};1.120
+210;101;4.400;{A2, A3, A4};1.520;{A1, A2, A3};1.440
+280;130;5.280;{A1, A2, A3, A4};2.000;{A1, A3, E1, E3};1.520

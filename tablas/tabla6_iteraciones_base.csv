@@ -1,0 +1,8 @@
+﻿paso;protegidos;atacados (efectivos);valor RRP;cota superior;iteraciones Alg. 2
+1;{-};{A2, A3};2.4800;2.4800;29
+2;{A2, A3};{A1, A4};1.2800;1.2800;29
+3;{A1, A2};{A3, A4};2.4000;1.2800;29
+4;{A3, A4};{A1, A2};1.9200;1.2800;29
+5;{A2, A4};{A1, A3};2.0000;1.2800;29
+6;{A1, A3};{A2, A4};1.1200;1.1200;29
+7;RPP infactible;-;;1.1200;0
